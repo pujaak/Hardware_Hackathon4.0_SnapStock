@@ -52,7 +52,7 @@
             <label class="select-label">CATEGORY <select id="category-filter"><option value="ALL">All categories</option><option value="component">Component</option></select></label>
             <span class="result-count" id="item-count">Loading…</span>
           </div>
-          <p class="compat-note">Status and category use fields returned by the API when available; the current inventory endpoint exposes only tag, name, and quantity fields.</p>
+          <p class="compat-note">Item metadata, stock status, storage location, and linked evidence are read directly from the inventory API.</p>
           <div class="inventory-grid" id="inventory-grid"><div class="empty-card">Loading inventory…</div></div>
           <section class="panel quick-scan">
             <div class="panel-heading"><div><p class="eyebrow">MANUAL MOVEMENT</p><h3>Adjust stock</h3></div><span class="hint">POST /scan</span></div>
@@ -113,14 +113,13 @@
           <section class="panel"><div class="panel-heading"><div><p class="eyebrow">LIVE POLICY</p><h3>Automation rules</h3></div><span class="hint">GET /rules · PATCH /rules/{code}</span></div><div class="rules-list" id="rules-list"><div class="empty-card">Loading rules…</div></div></section>
           <section class="panel alerts-panel-full">
             <div class="panel-heading"><div><p class="eyebrow">EXCEPTION QUEUE</p><h3>Alerts</h3></div><div class="filter-pair"><label class="select-label">STATUS <select id="alert-status"><option>OPEN</option><option>RESOLVED</option><option>ALL</option></select></label><label class="select-label">SEVERITY <select id="alert-severity"><option value="">All</option><option>CRITICAL</option><option>WARN</option></select></label></div></div>
-            <p class="compat-note">BOM shortage rules are identified from their backend message when legacy alert responses omit rule_code.</p>
-            <div class="alerts-table table-wrap"><table><thead><tr><th>RULE / TYPE</th><th>MESSAGE</th><th>SEVERITY</th><th>STATUS</th><th>CREATED</th><th></th></tr></thead><tbody id="alert-rows"><tr><td colspan="6" class="empty-row">Loading alerts…</td></tr></tbody></table></div>
+            <div class="alerts-table table-wrap"><table><thead><tr><th>RULE / TYPE</th><th>MESSAGE</th><th>SEVERITY</th><th>STATUS</th><th>OCCURRENCES</th><th>SCAN</th><th>UPDATED / RESOLVED</th><th>CREATED</th><th></th></tr></thead><tbody id="alert-rows"><tr><td colspan="9" class="empty-row">Loading alerts…</td></tr></tbody></table></div>
           </section>
         </section>
 
         <section class="view" id="view-ledger" data-view-panel="ledger" hidden>
           <div class="section-intro"><div><p class="eyebrow">TRACEABILITY / EVIDENCE</p><h2>Audit Ledger</h2><p class="subhead">Chronological stock movements, linked images, and quality metadata where available.</p></div><button class="button button-light" id="ledger-refresh" type="button">↻ Refresh ledger</button></div>
-          <section class="panel ledger-panel"><p class="compat-note">QC, SHA-256, and debounce details display when included by the scans endpoint; absent fields are marked NOT REPORTED.</p><div class="table-wrap"><table><thead><tr><th>SCAN</th><th>ITEM / TAG</th><th>MOVEMENT</th><th>DEVICE / TIME</th><th>IMAGE</th><th>QC</th><th>SHA-256</th><th>DEBOUNCED</th></tr></thead><tbody id="ledger-rows"><tr><td colspan="8" class="empty-row">Loading audit ledger…</td></tr></tbody></table></div></section>
+          <section class="panel ledger-panel"><div class="table-wrap"><table><thead><tr><th>SCAN</th><th>ITEM / TAG</th><th>MOVEMENT</th><th>DEVICE / TIME</th><th>IMAGE</th><th>QC / METRICS</th><th>SHA-256</th><th>DEBOUNCED</th><th>META</th></tr></thead><tbody id="ledger-rows"><tr><td colspan="9" class="empty-row">Loading audit ledger…</td></tr></tbody></table></div></section>
         </section>
         <footer class="footer"><span>SNAPSTOCK · DESIGN LAB</span><span>Same-origin API · Local-first inventory</span></footer>
       </main>

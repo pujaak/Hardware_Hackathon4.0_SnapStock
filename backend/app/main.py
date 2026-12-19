@@ -150,7 +150,8 @@ def list_items():
             """
             SELECT tag_id, name, current_qty, min_qty,
                    (current_qty <= min_qty) AS is_low_stock,
-                   updated_at
+                   updated_at, sku, category, value, footprint, location, unit,
+                   status, last_image_url
             FROM items
             ORDER BY name ASC
             """
@@ -527,7 +528,9 @@ def list_scans(limit: int = Query(50, ge=1, le=200)):
             """
             SELECT s.id, s.event_id, s.tag_id,
                    COALESCE(i.name, 'Unknown') AS item_name,
-                   s.action, s.qty, s.device_id, s.photo_path, s.created_at
+                   s.action, s.qty, s.device_id, s.photo_path, s.created_at,
+                   s.image_sha256, s.image_luma, s.image_sharpness,
+                   s.image_qc_status, s.meta_json, s.debounced
             FROM scans s
             LEFT JOIN items i ON i.tag_id = s.tag_id
             WHERE s.debounced = 0
@@ -536,7 +539,16 @@ def list_scans(limit: int = Query(50, ge=1, le=200)):
             """,
             (limit,),
         ).fetchall()
-    return [dict(r) for r in rows]
+    results = []
+    for row in rows:
+        scan = dict(row)
+        try:
+            scan["meta"] = json.loads(scan["meta_json"] or "{}")
+        except (TypeError, json.JSONDecodeError):
+            scan["meta"] = None
+        scan["debounced"] = bool(scan["debounced"])
+        results.append(scan)
+    return results
 
 
 @app.get("/alerts")
@@ -562,7 +574,9 @@ def list_alerts(
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         rows = conn.execute(
             f"""
-            SELECT id, alert_type, tag_id, message, created_at
+            SELECT id, alert_type, tag_id, message, created_at,
+                   rule_code, severity, status, occurrence_count, scan_id,
+                   updated_at, resolved_at
             FROM alerts
             {where}
             ORDER BY id DESC

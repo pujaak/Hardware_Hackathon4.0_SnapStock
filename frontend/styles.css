@@ -79,6 +79,12 @@ h1 { margin-bottom: 0; font-size: 27px; font-weight: 760; letter-spacing: -1.35p
 .item-card .tag-code { display: inline-block; margin-top: 5px; color: #9ba1a8; font: 9px ui-monospace, SFMono-Regular, Consolas, monospace; }
 .item-meta { display: flex; justify-content: space-between; gap: 9px; margin-top: 15px; padding-top: 10px; border-top: 1px solid #f0f1f3; color: #8b929a; font-size: 9px; }
 .item-meta strong { color: #34383d; font-size: 11px; }
+.item-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-top: 11px; }
+.item-details > span { display: grid; gap: 3px; min-width: 0; }
+.item-details small { color: #a0a6ad; font-size: 7px; font-weight: 750; letter-spacing: .55px; }
+.item-details strong { overflow: hidden; color: #606870; font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.item-evidence { display: flex; align-items: center; gap: 7px; margin-top: 11px; padding-top: 9px; border-top: 1px solid #f0f1f3; color: #63836c; font-size: 8px; }
+.item-evidence img { width: 36px; height: 28px; object-fit: cover; border: 1px solid #e5e8ec; border-radius: 3px; }
 .status-pill, .severity-pill { display: inline-flex; align-items: center; padding: 4px 7px; border-radius: 20px; font-size: 7px; font-weight: 800; letter-spacing: .35px; white-space: nowrap; }
 .status-active, .status-ok, .status-resolved { background: #eaf5ee; color: #4a8960; }
 .status-low_stock, .status-warn { background: #fff4e5; color: #a8772e; }
@@ -151,6 +157,8 @@ tbody tr:last-child td { border-bottom: 0; }
 .ledger-panel { margin-top: 0; }
 .ledger-panel th:first-child, .ledger-panel td:first-child { padding-left: 16px; }
 .thumb { display: block; width: 48px; height: 36px; object-fit: cover; border: 1px solid #e5e8ec; border-radius: 4px; }
+.meta-json { display: block; max-width: 220px; margin-top: 5px; color: #777f88; font-size: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ledger-panel details summary { color: #737b84; font-size: 8px; cursor: pointer; }
 .hash-short { color: #777f88; font: 8px ui-monospace, SFMono-Regular, Consolas, monospace; }
 .footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--line); color: #a0a6ad; font-size: 8px; letter-spacing: .35px; }
 .modal { width: min(430px, calc(100% - 24px)); max-height: 90vh; padding: 0; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 20px 70px #17191c26; }

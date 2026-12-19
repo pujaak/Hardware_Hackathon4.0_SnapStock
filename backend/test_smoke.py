@@ -221,9 +221,15 @@ def main():
             items = _assert_status(_request(base_url, "/items"), 200, "GET /items")
             legacy_item = next(row for row in items if row["tag_id"] == "LEGACY")
             assert legacy_item["current_qty"] == 5
-            assert set(legacy_item) == {
+            assert {
                 "tag_id", "name", "current_qty", "min_qty", "is_low_stock", "updated_at"
-            }
+            } <= legacy_item.keys()
+            assert {
+                "sku", "category", "value", "footprint", "location", "unit",
+                "status", "last_image_url",
+            } <= legacy_item.keys()
+            assert legacy_item["category"] == "component"
+            assert legacy_item["status"] == "ACTIVE"
             item_response = _assert_status(
                 _request(
                     base_url,
@@ -362,6 +368,13 @@ def main():
                 _request(base_url, "/scans?limit=100"), 200, "GET /scans"
             )
             assert all(row["id"] != second_scan["scan_id"] for row in visible_scans)
+            first_scan_row = next(row for row in visible_scans if row["id"] == first_scan["scan_id"])
+            assert {
+                "image_sha256", "image_luma", "image_sharpness", "image_qc_status",
+                "meta_json", "meta", "debounced",
+            } <= first_scan_row.keys()
+            assert first_scan_row["meta"] == {}
+            assert first_scan_row["debounced"] is False
 
             quarantine_response = _assert_status(
                 _request(
@@ -551,6 +564,11 @@ def main():
             )
             assert alerts
             alert = alerts[0]
+            assert {
+                "id", "alert_type", "tag_id", "message", "created_at",
+                "rule_code", "severity", "status", "occurrence_count",
+                "scan_id", "updated_at", "resolved_at",
+            } <= alert.keys()
             resolve_result = _assert_status(
                 _request(
                     base_url,
@@ -563,7 +581,12 @@ def main():
             )
             assert resolve_result["alert"]["status"] == "RESOLVED"
             legacy_alerts = _assert_status(_request(base_url, "/alerts"), 200, "GET /alerts legacy")
-            assert set(legacy_alerts[0]) == {"id", "alert_type", "tag_id", "message", "created_at"}
+            assert {
+                "id", "alert_type", "tag_id", "message", "created_at",
+                "rule_code", "severity", "status", "occurrence_count",
+                "scan_id", "updated_at", "resolved_at",
+            } <= legacy_alerts[0].keys()
+            assert any(row["rule_code"] == "BOM_SHORTAGE" for row in legacy_alerts)
 
             patched_rule = _assert_status(
                 _request(

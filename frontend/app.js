@@ -10,16 +10,16 @@ const state = {
 
 const demoData = {
   items: [
-    { tag_id: "A101", name: "Precision resistor 4.7k", current_qty: 48, min_qty: 10, is_low_stock: false, category: "component" },
-    { tag_id: "B202", name: "Ceramic capacitor 100nF", current_qty: 7, min_qty: 12, is_low_stock: true, category: "component" },
-    { tag_id: "C303", name: "M3 stainless fastener", current_qty: 0, min_qty: 5, is_low_stock: true, category: "hardware" },
+    { tag_id: "A101", name: "Precision resistor 4.7k", current_qty: 48, min_qty: 10, is_low_stock: false, sku: "R-4K7-0603", category: "component", value: "4.7k", footprint: "0603", location: "BIN-A1", unit: "pcs", status: "ACTIVE", last_image_url: null },
+    { tag_id: "B202", name: "Ceramic capacitor 100nF", current_qty: 7, min_qty: 12, is_low_stock: true, sku: "C-100N-0603", category: "component", value: "100nF", footprint: "0603", location: "BIN-B2", unit: "pcs", status: "ACTIVE", last_image_url: null },
+    { tag_id: "C303", name: "M3 stainless fastener", current_qty: 0, min_qty: 5, is_low_stock: true, sku: "M3-SS", category: "hardware", value: "M3", footprint: "", location: "BIN-C3", unit: "pcs", status: "QUARANTINE", last_image_url: null },
   ],
   scans: [
-    { id: 304, tag_id: "A101", item_name: "Precision resistor 4.7k", action: "in", qty: 6, device_id: "esp32-c5", photo_path: null, created_at: "2026-12-19 08:42:00", image_qc_status: "OK", image_sha256: "9f82a3c4d5e6f708" },
+    { id: 304, tag_id: "A101", item_name: "Precision resistor 4.7k", action: "in", qty: 6, device_id: "esp32-c5", photo_path: null, created_at: "2026-12-19 08:42:00", image_qc_status: "OK", image_luma: 126.4, image_sharpness: 28.1, image_sha256: "9f82a3c4d5e6f708", meta_json: "{}", meta: {}, debounced: false },
   ],
   alerts: [
-    { id: 21, alert_type: "low_stock", rule_code: "LOW_STOCK_ALERT", severity: "WARN", status: "OPEN", tag_id: "B202", message: "Ceramic capacitor stock is below minimum.", created_at: "2026-12-19 08:30:00" },
-    { id: 22, alert_type: "low_stock", rule_code: "BOM_SHORTAGE", severity: "WARN", status: "OPEN", message: "BOM batch has one shortage line.", created_at: "2026-12-19 08:15:00" },
+    { id: 21, alert_type: "low_stock", rule_code: "LOW_STOCK_ALERT", severity: "WARN", status: "OPEN", occurrence_count: 2, scan_id: 304, updated_at: "2026-12-19 08:31:00", resolved_at: null, tag_id: "B202", message: "Ceramic capacitor stock is below minimum.", created_at: "2026-12-19 08:30:00" },
+    { id: 22, alert_type: "low_stock", rule_code: "BOM_SHORTAGE", severity: "WARN", status: "OPEN", occurrence_count: 1, scan_id: null, updated_at: "2026-12-19 08:15:00", resolved_at: null, message: "BOM batch has one shortage line.", created_at: "2026-12-19 08:15:00" },
   ],
   rules: [
     { rule_code: "AUTO_RESOLVE_ALERTS", enabled: true, threshold: 1, description: "Resolve alerts when the triggering condition clears." },
@@ -93,7 +93,11 @@ function demoScan(tagId, action, qty, deviceId) {
     photo_path: null,
     created_at: new Date().toISOString().replace("T", " ").slice(0, 19),
     image_qc_status: "NONE",
+    image_luma: null,
+    image_sharpness: null,
     image_sha256: null,
+    meta_json: "{}",
+    meta: {},
     debounced: false,
   };
   demoData.scans.unshift(scan);
@@ -128,7 +132,12 @@ async function demoRequest(path, options = {}) {
   if (url.pathname === "/items" && method === "GET") return demoData.items;
   if (url.pathname === "/items" && method === "POST") {
     if (demoData.items.some((item) => item.tag_id === payload.tag_id.toUpperCase())) throw new Error("HTTP 409: Tag already exists.");
-    demoData.items.push({ ...payload, tag_id: payload.tag_id.toUpperCase(), is_low_stock: payload.current_qty <= payload.min_qty, category: "component" });
+    demoData.items.push({
+      ...payload, tag_id: payload.tag_id.toUpperCase(),
+      is_low_stock: payload.current_qty <= payload.min_qty,
+      sku: "", category: "component", value: "", footprint: "",
+      location: "BIN-A1", unit: "pcs", status: "ACTIVE", last_image_url: null,
+    });
     return { ok: true, item: payload };
   }
   if (url.pathname === "/summary") {
@@ -197,10 +206,10 @@ async function demoRequest(path, options = {}) {
 
 function currentStatus(item) {
   const explicit = String(item.status || "").toUpperCase();
-  if (explicit) return explicit;
+  if (explicit === "QUARANTINE") return explicit;
   if (Number(item.current_qty) <= 0) return "DEPLETED";
-  if (Number(item.current_qty) <= Number(item.min_qty)) return "LOW_STOCK";
-  return "ACTIVE";
+  if (item.is_low_stock || Number(item.current_qty) <= Number(item.min_qty)) return "LOW_STOCK";
+  return explicit || "ACTIVE";
 }
 
 function statusPill(status) {
@@ -226,7 +235,8 @@ function renderInventory() {
   const categoryFilter = document.querySelector("#category-filter").value;
   const filtered = state.items.filter((item) => {
     const category = String(item.category || "component").toLowerCase();
-    return `${item.name} ${item.tag_id}`.toLowerCase().includes(query) &&
+    const searchable = [item.name, item.tag_id, item.sku, item.category, item.value, item.footprint, item.location].join(" ");
+    return searchable.toLowerCase().includes(query) &&
       (statusFilter === "ALL" || currentStatus(item) === statusFilter) &&
       (categoryFilter === "ALL" || category === categoryFilter.toLowerCase());
   });
@@ -266,7 +276,37 @@ function renderInventory() {
     const minimum = document.createElement("span");
     minimum.textContent = `MIN ${numberFormat.format(item.min_qty)}`;
     meta.append(stock, minimum);
-    body.append(top, meta);
+    const details = document.createElement("div");
+    details.className = "item-details";
+    [
+      ["CATEGORY", item.category],
+      ["SKU", item.sku],
+      ["VALUE", item.value],
+      ["FOOTPRINT", item.footprint],
+      ["LOCATION", item.location],
+      ["UNIT", item.unit],
+    ].forEach(([label, value]) => {
+      const detail = document.createElement("span");
+      const detailLabel = document.createElement("small");
+      detailLabel.textContent = label;
+      const detailValue = document.createElement("strong");
+      detailValue.textContent = value || "—";
+      detail.append(detailLabel, detailValue);
+      details.append(detail);
+    });
+    body.append(top, meta, details);
+    if (item.last_image_url) {
+      const evidence = document.createElement("a");
+      evidence.className = "item-evidence";
+      evidence.href = item.last_image_url;
+      evidence.target = "_blank";
+      evidence.rel = "noopener noreferrer";
+      const thumbnail = document.createElement("img");
+      thumbnail.src = item.last_image_url;
+      thumbnail.alt = `Latest image evidence for ${item.name}`;
+      evidence.append(thumbnail, document.createTextNode("Latest image evidence"));
+      body.append(evidence);
+    }
     card.append(image, body);
     grid.append(card);
   });
@@ -315,16 +355,19 @@ function renderAlerts(rows) {
   const body = document.querySelector("#alert-rows");
   body.replaceChildren();
   if (!rows.length) {
-    body.innerHTML = '<tr><td class="empty-row" colspan="6">No alerts match this filter.</td></tr>';
+    body.innerHTML = '<tr><td class="empty-row" colspan="9">No alerts match this filter.</td></tr>';
     return;
   }
   rows.forEach((alert) => {
     const tr = document.createElement("tr");
     const ruleCell = document.createElement("td");
     const rule = document.createElement("span");
-    const isBomShortage = String(alert.message || "").startsWith("BOM batch ") &&
+    const isOlderBomShortage = !alert.rule_code &&
+      String(alert.message || "").startsWith("BOM batch ") &&
       String(alert.message || "").includes(" shortage line");
-    const code = alert.rule_code || (isBomShortage ? "BOM_SHORTAGE" : `LEGACY · ${alert.alert_type || "UNKNOWN"}`);
+    const code = alert.rule_code === "BOM_SHORTAGE" || isOlderBomShortage
+      ? "BOM_SHORTAGE"
+      : (alert.rule_code || `LEGACY · ${alert.alert_type || "UNKNOWN"}`);
     rule.className = `alert-rule${code === "BOM_SHORTAGE" ? " bom" : ""}`;
     rule.textContent = code;
     ruleCell.append(rule);
@@ -343,6 +386,17 @@ function renderAlerts(rows) {
     statusCell.append(statusPill(alert.status || (activeStatusFilter === "ALL" ? "NOT REPORTED" : activeStatusFilter)));
     const created = document.createElement("td");
     created.textContent = formatTime(alert.created_at);
+    const occurrences = document.createElement("td");
+    occurrences.textContent = numberFormat.format(alert.occurrence_count ?? 1);
+    const scan = document.createElement("td");
+    scan.textContent = alert.scan_id ? `#${alert.scan_id}` : "—";
+    const updatedResolved = document.createElement("td");
+    const updated = document.createElement("div");
+    updated.textContent = `UPDATED ${formatTime(alert.updated_at)}`;
+    const resolved = document.createElement("div");
+    resolved.className = "hint";
+    resolved.textContent = alert.resolved_at ? `RESOLVED ${formatTime(alert.resolved_at)}` : "NOT RESOLVED";
+    updatedResolved.append(updated, resolved);
     const actions = document.createElement("td");
     if ((alert.status || (activeStatusFilter === "ALL" ? "OPEN" : activeStatusFilter)).toUpperCase() !== "RESOLVED") {
       const button = document.createElement("button");
@@ -358,7 +412,7 @@ function renderAlerts(rows) {
       });
       actions.append(button);
     }
-    tr.append(ruleCell, message, severityCell, statusCell, created, actions);
+    tr.append(ruleCell, message, severityCell, statusCell, occurrences, scan, updatedResolved, created, actions);
     body.append(tr);
   });
 }
@@ -367,7 +421,7 @@ function renderLedger(scans) {
   const body = document.querySelector("#ledger-rows");
   body.replaceChildren();
   if (!scans.length) {
-    body.innerHTML = '<tr><td class="empty-row" colspan="8">No scan records available.</td></tr>';
+    body.innerHTML = '<tr><td class="empty-row" colspan="9">No scan records available.</td></tr>';
     return;
   }
   scans.forEach((scan) => {
@@ -403,15 +457,33 @@ function renderLedger(scans) {
       photo.append(link);
     } else photo.textContent = "—";
     const qc = document.createElement("td");
-    qc.append(statusPill(scan.image_qc_status || "NOT REPORTED"));
+    qc.append(statusPill(scan.image_qc_status || "NONE"));
+    const metrics = document.createElement("div");
+    metrics.className = "hint";
+    metrics.textContent = `L ${scan.image_luma ?? "—"} · S ${scan.image_sharpness ?? "—"}`;
+    qc.append(metrics);
     const hash = document.createElement("td");
     const hashText = document.createElement("code");
     hashText.className = "hash-short";
     hashText.textContent = scan.image_sha256 ? `${scan.image_sha256.slice(0, 12)}…` : "—";
     hash.append(hashText);
     const debounce = document.createElement("td");
-    debounce.append(statusPill(scan.debounced === undefined ? "NOT REPORTED" : (scan.debounced ? "WARN" : "OK")));
-    tr.append(id, item, movement, device, photo, qc, hash, debounce);
+    debounce.append(statusPill(scan.debounced ? "WARN" : "OK"));
+    const metadata = document.createElement("td");
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "View";
+    const metadataText = document.createElement("code");
+    metadataText.className = "meta-json";
+    const parsedMeta = scan.meta !== undefined
+      ? scan.meta
+      : (() => {
+        try { return JSON.parse(scan.meta_json || "{}"); } catch { return null; }
+      })();
+    metadataText.textContent = JSON.stringify(parsedMeta);
+    details.append(summary, metadataText);
+    metadata.append(details);
+    tr.append(id, item, movement, device, photo, qc, hash, debounce, metadata);
     body.append(tr);
   });
 }
