@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f2">
+    <title>SnapStock | Inventory</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+    <script src="/assets/app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="SnapStock home">
+          <span class="brand-mark">S</span>
+          <span>snapstock<small>INVENTORY CONTROL</small></span>
+        </a>
+        <div class="nav-label">WORKSPACE</div>
+        <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
+        <a class="nav-link" href="#inventory"><span class="nav-icon">▤</span> Inventory</a>
+        <a class="nav-link" href="#activity"><span class="nav-icon">↗</span> Movement log</a>
+        <div class="sidebar-bottom">
+          <div class="device-card">
+            <span class="status-dot"></span>
+            <div><strong>System online</strong><small>Local inventory API</small></div>
+          </div>
+          <span class="sidebar-version">SNAPSTOCK · LOCAL</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">INVENTORY / OVERVIEW</p>
+            <h1>Good morning<span class="heading-period">.</span></h1>
+          </div>
+          <div class="topbar-actions">
+            <span class="live-label"><span class="status-dot"></span> LIVE</span>
+            <button class="button button-quiet" id="refresh-button" type="button" aria-label="Refresh dashboard">
+              <span class="refresh-icon">↻</span> Refresh
+            </button>
+            <button class="button button-dark" data-open-dialog="movement-dialog" type="button">
+              <span>＋</span> Record movement
+            </button>
+          </div>
+        </header>
+
+        <section class="stats-grid" id="overview" aria-label="Inventory summary">
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon icon-green">▤</span><span class="stat-caption">ALL ITEMS</span></div>
+            <div class="stat-value" id="stat-items">—</div>
+            <div class="stat-foot">Registered products</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon icon-blue">▧</span><span class="stat-caption">UNITS IN STOCK</span></div>
+            <div class="stat-value" id="stat-units">—</div>
+            <div class="stat-foot">Across all products</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon icon-amber">⌁</span><span class="stat-caption">LOW STOCK</span></div>
+            <div class="stat-value" id="stat-low">—</div>
+            <div class="stat-foot">At or below minimum</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span class="stat-icon icon-purple">↗</span><span class="stat-caption">MOVEMENTS TODAY</span></div>
+            <div class="stat-value" id="stat-today">—</div>
+            <div class="stat-foot">Received or dispatched</div>
+          </article>
+        </section>
+
+        <section class="content-grid">
+          <article class="panel inventory-panel" id="inventory">
+            <div class="panel-heading">
+              <div><p class="eyebrow">STOCK MANAGEMENT</p><h2>Inventory</h2></div>
+              <button class="button button-outline" data-open-dialog="item-dialog" type="button"><span>＋</span> Add item</button>
+            </div>
+            <div class="table-toolbar">
+              <label class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <input id="item-search" type="search" placeholder="Search items or tag IDs" autocomplete="off">
+              </label>
+              <span class="table-count" id="item-count">Loading…</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>ITEM</th><th>TAG ID</th><th>ON HAND</th><th>MINIMUM</th><th>STATUS</th></tr></thead>
+                <tbody id="inventory-rows"><tr><td class="empty-state" colspan="5">Loading inventory…</td></tr></tbody>
+              </table>
+            </div>
+            <div class="panel-footer"><span id="inventory-footer">Inventory updates automatically</span><span class="footer-live"><i></i> SYNCED</span></div>
+          </article>
+
+          <article class="panel alerts-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">NEEDS ATTENTION</p><h2>Alerts <span class="heading-count" id="alert-count">0</span></h2></div>
+              <span class="alert-bell">!</span>
+            </div>
+            <div class="alert-list" id="alert-list"><div class="empty-state">No alerts right now.</div></div>
+            <a class="panel-link" href="#activity">View movement history <span>→</span></a>
+          </article>
+        </section>
+
+        <section class="panel activity-panel" id="activity">
+          <div class="panel-heading">
+            <div><p class="eyebrow">LATEST UPDATES</p><h2>Recent movements</h2></div>
+            <span class="activity-subtitle">Latest 8 records</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>ITEM</th><th>TYPE</th><th>QUANTITY</th><th>DEVICE</th><th>PHOTO</th><th>TIME</th></tr></thead>
+              <tbody id="movement-rows"><tr><td class="empty-state" colspan="6">Loading movements…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <footer class="page-footer"><span>SnapStock inventory control</span><span>Changes are saved to the local database</span></footer>
+      </main>
+    </div>
+
+    <dialog class="form-dialog" id="item-dialog">
+      <form id="item-form">
+        <div class="dialog-heading"><div><p class="eyebrow">PRODUCT CATALOG</p><h2>Add inventory item</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></div>
+        <p class="dialog-copy">Register the product and the RFID tag that identifies it.</p>
+        <label class="field-label" for="item-name">Item name</label>
+        <input id="item-name" name="name" required maxlength="100" placeholder="e.g. Steel Bolt M8">
+        <label class="field-label" for="item-tag">RFID tag ID</label>
+        <input id="item-tag" name="tag_id" required maxlength="64" placeholder="e.g. A101">
+        <div class="field-row">
+          <div><label class="field-label" for="item-quantity">Starting quantity</label><input id="item-quantity" name="current_qty" type="number" min="0" step="1" value="0" required></div>
+          <div><label class="field-label" for="item-minimum">Low-stock minimum</label><input id="item-minimum" name="min_qty" type="number" min="0" step="1" value="5" required></div>
+        </div>
+        <div class="dialog-error" role="alert"></div>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog>Cancel</button><button class="button button-dark" type="submit">Add item</button></div>
+      </form>
+    </dialog>
+
+    <dialog class="form-dialog" id="movement-dialog">
+      <form id="movement-form">
+        <div class="dialog-heading"><div><p class="eyebrow">STOCK ACTIVITY</p><h2>Record movement</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></div>
+        <p class="dialog-copy">Record an item received into stock or dispatched from it. Add a photo as evidence if needed.</p>
+        <label class="field-label" for="movement-tag">RFID tag ID</label>
+        <input id="movement-tag" name="tag_id" list="tag-options" required maxlength="64" placeholder="Scan or enter a registered tag">
+        <datalist id="tag-options"></datalist>
+        <div class="field-row">
+          <div><label class="field-label" for="movement-action">Movement</label><select id="movement-action" name="action"><option value="in">Stock in</option><option value="out">Stock out</option></select></div>
+          <div><label class="field-label" for="movement-quantity">Quantity</label><input id="movement-quantity" name="qty" type="number" min="1" max="100000" step="1" value="1" required></div>
+        </div>
+        <label class="field-label" for="movement-device">Device / source</label>
+        <input id="movement-device" name="device_id" maxlength="64" value="dashboard">
+        <label class="field-label" for="movement-photo">Photo <span class="optional-label">OPTIONAL · MAX 8 MB</span></label>
+        <input id="movement-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+        <div class="photo-hint">Use a connected camera or choose a JPEG, PNG, or WebP image.</div>
+        <div class="dialog-error" role="alert"></div>
+        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog>Cancel</button><button class="button button-dark" type="submit">Save movement</button></div>
+      </form>
+    </dialog>
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  </body>
+</html>
