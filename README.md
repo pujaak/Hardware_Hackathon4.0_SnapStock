@@ -62,6 +62,12 @@ The RFID firmware sends the tag UID, movement direction, timestamp, and device I
 | VCC | 3.3 V |
 | GND | GND |
 
+## PCB and Mechanical Files
+
+<img width="556" height="431" alt="Screenshot 2026-12-18 102014" src="https://github.com/user-attachments/assets/569e46d1-bb61-4564-a153-e40b1af7feb9" />
+<img width="445" height="415" alt="Screenshot 2026-12-18 101935" src="https://github.com/user-attachments/assets/e13403fd-8c08-4989-9fac-afaa9c14e962" />
+
+
 
 ## Firmware
 Two Arduino sketches are included:
