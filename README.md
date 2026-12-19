@@ -41,16 +41,16 @@ The RFID firmware sends the tag UID, movement direction, timestamp, and device I
 | Jumper wires | ESP32-to-peripheral connections | 1 set |
 | Breadboard | Prototype assembly | 1 |
 | Laptop or mini-PC | Runs the FastAPI server and dashboard | 1 |
-| Ethernet cable or Wi-Fi network | Connects devices to the server | 1 or 2 |
+| Wi-Fi network | Connects devices to the server | 1 or 2 |
 > The ESP32-C5 and MFRC522 pin assignments in `firmware/config_pins.h` are marked `TODO_CONFIRM`. Confirm them against the exact ESP32-C5 board revision before use.
 ## Wiring
 ### ESP32-C5 + MFRC522
 | MFRC522 pin | ESP32-C5 GPIO | Notes |
 |---|---:|---|
 | SDA/SS | 6 | Chip select |
-| SCK | 21 | SPI clock |
-| MOSI | 22 | SPI master-out |
-| MISO | 23 | SPI master-in |
+| SCK | 23 | SPI clock |
+| MOSI | 24 | SPI master-out |
+| MISO | 25 | SPI master-in |
 | RST | 7 | Reset |
 | 3.3 V | 3.3 V | Do not connect to 5 V |
 | GND | GND | Common ground |
