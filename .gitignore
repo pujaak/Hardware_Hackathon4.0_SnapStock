@@ -7,3 +7,13 @@ data/*.db-shm
 uploads/*
 !uploads/.gitkeep
 .env
+
+# Local SQLite state & uploads
+*.db
+*.db-wal
+*.db-shm
+backend/data/
+backend/uploads/
+
+# Legacy nested duplicate
+_SNAPSTOCK_COPPERHEADS/
