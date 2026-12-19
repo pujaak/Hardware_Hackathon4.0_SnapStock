@@ -3,154 +3,138 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f6f2">
-    <title>SnapStock | Inventory</title>
+    <meta name="theme-color" content="#ffffff">
+    <title>SnapStock | Design Lab</title>
     <link rel="stylesheet" href="/assets/styles.css">
     <script src="/assets/app.js" defer></script>
   </head>
   <body>
-    <div class="app-shell">
-      <aside class="sidebar">
-        <a class="brand" href="/" aria-label="SnapStock home">
-          <span class="brand-mark">S</span>
-          <span>snapstock<small>INVENTORY CONTROL</small></span>
-        </a>
-        <div class="nav-label">WORKSPACE</div>
-        <a class="nav-link active" href="#overview"><span class="nav-icon">▦</span> Overview</a>
-        <a class="nav-link" href="#inventory"><span class="nav-icon">▤</span> Inventory</a>
-        <a class="nav-link" href="#activity"><span class="nav-icon">↗</span> Movement log</a>
-        <div class="sidebar-bottom">
-          <div class="device-card">
-            <span class="status-dot"></span>
-            <div><strong>System online</strong><small>Local inventory API</small></div>
-          </div>
-          <span class="sidebar-version">SNAPSTOCK · LOCAL</span>
-        </div>
+    <div class="shell">
+      <aside class="rail" aria-label="Workspace navigation">
+        <a class="brand-mark" href="/" aria-label="SnapStock home">S</a>
+        <nav class="rail-nav">
+          <button class="rail-link active" data-view="inventory" aria-label="Inventory" title="Inventory"><span>▦</span></button>
+          <button class="rail-link" data-view="live" aria-label="Live Scan and Camera" title="Live Scan & Camera"><span>◉</span></button>
+          <button class="rail-link" data-view="bom" aria-label="BOM Aggregator" title="BOM Aggregator"><span>▤</span></button>
+          <button class="rail-link" data-view="automation" aria-label="Automation Rules and Alerts" title="Automation & Alerts"><span>⌘</span></button>
+          <button class="rail-link" data-view="ledger" aria-label="Audit Ledger" title="Audit Ledger"><span>≡</span></button>
+        </nav>
+        <div class="rail-bottom"><span class="rail-dot"></span><span>LOCAL</span></div>
       </aside>
 
-      <main class="main-content">
+      <main class="workspace">
         <header class="topbar">
-          <div>
-            <p class="eyebrow">INVENTORY / OVERVIEW</p>
-            <h1>Good morning<span class="heading-period">.</span></h1>
+          <div class="heading-wrap">
+            <p class="eyebrow">SNAPSTOCK / DESIGN LAB</p>
+            <h1 id="page-title">Inventory <span class="heading-period">.</span></h1>
           </div>
-          <div class="topbar-actions">
-            <span class="live-label"><span class="status-dot"></span> LIVE</span>
-            <button class="button button-quiet" id="refresh-button" type="button" aria-label="Refresh dashboard">
-              <span class="refresh-icon">↻</span> Refresh
-            </button>
-            <button class="button button-dark" data-open-dialog="movement-dialog" type="button">
-              <span>＋</span> Record movement
-            </button>
+          <div class="top-actions">
+            <label class="demo-toggle"><input id="demo-mode" type="checkbox"><span class="toggle-track"></span><span>DEMO MODE</span></label>
+            <span class="system-badge offline" id="system-status"><i></i><span>OFFLINE</span></span>
+            <button class="button button-light" id="refresh-button" type="button">↻ <span>Refresh</span></button>
           </div>
         </header>
 
-        <section class="stats-grid" id="overview" aria-label="Inventory summary">
-          <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon icon-green">▤</span><span class="stat-caption">ALL ITEMS</span></div>
-            <div class="stat-value" id="stat-items">—</div>
-            <div class="stat-foot">Registered products</div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon icon-blue">▧</span><span class="stat-caption">UNITS IN STOCK</span></div>
-            <div class="stat-value" id="stat-units">—</div>
-            <div class="stat-foot">Across all products</div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon icon-amber">⌁</span><span class="stat-caption">LOW STOCK</span></div>
-            <div class="stat-value" id="stat-low">—</div>
-            <div class="stat-foot">At or below minimum</div>
-          </article>
-          <article class="stat-card">
-            <div class="stat-top"><span class="stat-icon icon-purple">↗</span><span class="stat-caption">MOVEMENTS TODAY</span></div>
-            <div class="stat-value" id="stat-today">—</div>
-            <div class="stat-foot">Received or dispatched</div>
-          </article>
-        </section>
-
-        <section class="content-grid">
-          <article class="panel inventory-panel" id="inventory">
-            <div class="panel-heading">
-              <div><p class="eyebrow">STOCK MANAGEMENT</p><h2>Inventory</h2></div>
-              <button class="button button-outline" data-open-dialog="item-dialog" type="button"><span>＋</span> Add item</button>
-            </div>
-            <div class="table-toolbar">
-              <label class="search-box">
-                <span aria-hidden="true">⌕</span>
-                <input id="item-search" type="search" placeholder="Search items or tag IDs" autocomplete="off">
-              </label>
-              <span class="table-count" id="item-count">Loading…</span>
-            </div>
-            <div class="table-scroll">
-              <table>
-                <thead><tr><th>ITEM</th><th>TAG ID</th><th>ON HAND</th><th>MINIMUM</th><th>STATUS</th></tr></thead>
-                <tbody id="inventory-rows"><tr><td class="empty-state" colspan="5">Loading inventory…</td></tr></tbody>
-              </table>
-            </div>
-            <div class="panel-footer"><span id="inventory-footer">Inventory updates automatically</span><span class="footer-live"><i></i> SYNCED</span></div>
-          </article>
-
-          <article class="panel alerts-panel">
-            <div class="panel-heading">
-              <div><p class="eyebrow">NEEDS ATTENTION</p><h2>Alerts <span class="heading-count" id="alert-count">0</span></h2></div>
-              <span class="alert-bell">!</span>
-            </div>
-            <div class="alert-list" id="alert-list"><div class="empty-state">No alerts right now.</div></div>
-            <a class="panel-link" href="#activity">View movement history <span>→</span></a>
-          </article>
-        </section>
-
-        <section class="panel activity-panel" id="activity">
-          <div class="panel-heading">
-            <div><p class="eyebrow">LATEST UPDATES</p><h2>Recent movements</h2></div>
-            <span class="activity-subtitle">Latest 8 records</span>
+        <section class="view active-view" id="view-inventory" data-view-panel="inventory">
+          <div class="section-intro">
+            <div><p class="eyebrow">MATERIALS / STOCK CONTROL</p><h2>Inventory overview</h2><p class="subhead">A precise view of tagged components and current availability.</p></div>
+            <button class="button button-dark" data-open-dialog="item-dialog" type="button">＋ Add item</button>
           </div>
-          <div class="table-scroll">
-            <table>
-              <thead><tr><th>ITEM</th><th>TYPE</th><th>QUANTITY</th><th>DEVICE</th><th>PHOTO</th><th>TIME</th></tr></thead>
-              <tbody id="movement-rows"><tr><td class="empty-state" colspan="6">Loading movements…</td></tr></tbody>
-            </table>
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-label">REGISTERED ITEMS</span><strong id="stat-items">—</strong><small>Unique RFID tags</small></article>
+            <article class="stat-card"><span class="stat-label">UNITS AVAILABLE</span><strong id="stat-units">—</strong><small>Across active inventory</small></article>
+            <article class="stat-card"><span class="stat-label">LOW STOCK</span><strong id="stat-low">—</strong><small>At or below minimum</small></article>
+            <article class="stat-card"><span class="stat-label">MOVEMENTS TODAY</span><strong id="stat-today">—</strong><small>Accepted stock changes</small></article>
+          </div>
+          <div class="toolbar card-surface">
+            <label class="search-field"><span>⌕</span><input id="item-search" type="search" placeholder="Search name or RFID tag…" autocomplete="off"></label>
+            <label class="select-label">STATUS <select id="status-filter"><option value="ALL">All statuses</option><option>ACTIVE</option><option>LOW_STOCK</option><option>DEPLETED</option><option>QUARANTINE</option></select></label>
+            <label class="select-label">CATEGORY <select id="category-filter"><option value="ALL">All categories</option><option value="component">Component</option></select></label>
+            <span class="result-count" id="item-count">Loading…</span>
+          </div>
+          <p class="compat-note">Status and category use fields returned by the API when available; the current inventory endpoint exposes only tag, name, and quantity fields.</p>
+          <div class="inventory-grid" id="inventory-grid"><div class="empty-card">Loading inventory…</div></div>
+          <section class="panel quick-scan">
+            <div class="panel-heading"><div><p class="eyebrow">MANUAL MOVEMENT</p><h3>Adjust stock</h3></div><span class="hint">POST /scan</span></div>
+            <form id="movement-form" class="inline-form">
+              <label>RFID tag<input name="tag_id" list="tag-options" required placeholder="Select or scan a tag"><datalist id="tag-options"></datalist></label>
+              <label>Direction<select name="action"><option value="in">IN · receive</option><option value="out">OUT · dispatch</option></select></label>
+              <label>Quantity<input name="qty" type="number" min="1" max="100000" value="1" required></label>
+              <button class="button button-dark" type="submit">Record movement</button>
+            </form>
+            <div class="form-message" id="movement-message" role="status"></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-live" data-view-panel="live" hidden>
+          <div class="section-intro"><div><p class="eyebrow">DEVICE BRIDGE / ESP32-C5 + CAMERA</p><h2>Live Scan &amp; Camera</h2><p class="subhead">Send physical scan events and attach verified image evidence.</p></div></div>
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">RFID EVENT</p><h3>Manual C5 scan</h3></div><span class="hint">POST /log</span></div>
+              <form id="log-form" class="stack-form">
+                <label>UID<input name="uid" required maxlength="64" placeholder="e.g. A101"></label>
+                <div class="form-row"><label>Direction<select name="direction"><option>OUT</option><option>IN</option></select></label><label>Device ID<input name="device" value="esp32-c5" maxlength="64"></label></div>
+                <button class="button button-dark" type="submit">Submit RFID scan</button>
+              </form>
+              <div class="form-message" id="log-message" role="status"></div>
+              <div class="oled-wrap"><div class="oled-caption"><span>SSD1306 / 128 × 64</span><span>4 × 21 CHARACTERS</span></div><div class="oled-screen" id="oled-preview" aria-label="OLED preview"><span>SNAPSTOCK READY</span><span>WAITING FOR SCAN</span><span>RFID / ESP32-C5</span><span>—</span></div></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading"><div><p class="eyebrow">CAPTURE CONTROL</p><h3>Camera evidence</h3></div><span class="hint">POST /snapshot</span></div>
+              <div class="camera-controls">
+                <video id="webcam" playsinline muted></video>
+                <div class="camera-placeholder" id="camera-placeholder"><span>◎</span><small>Start webcam or choose an image file</small></div>
+                <canvas id="capture-canvas" hidden></canvas>
+              </div>
+              <div class="button-row"><button class="button button-light" id="webcam-start" type="button">Start webcam</button><button class="button button-light" id="webcam-capture" type="button" disabled>Capture frame</button><label class="button button-light file-button">Upload image<input id="snapshot-file" type="file" accept="image/jpeg,image/png,image/webp,image/bmp"></label></div>
+              <div class="form-row scan-link-fields"><label>Link scan ID<input id="snapshot-scan-id" type="number" min="1" placeholder="Optional scan ID"></label><label>Capture ID<input id="snapshot-capture-id" type="number" min="1" placeholder="Optional job ID"></label></div>
+              <div class="button-row"><button class="button button-dark" id="manual-trigger" type="button">＋ Manual trigger</button><span class="hint" id="trigger-result">Creates a camera queue job</span></div>
+              <div class="form-message" id="snapshot-message" role="status"></div>
+              <div class="snapshot-result" id="snapshot-result"><span>QC / —</span><span>LUMA / —</span><span>SHARPNESS / —</span><span>SHA-256 / —</span><span>DUPLICATE / —</span></div>
+            </section>
           </div>
         </section>
-        <footer class="page-footer"><span>SnapStock inventory control</span><span>Changes are saved to the local database</span></footer>
+
+        <section class="view" id="view-bom" data-view-panel="bom" hidden>
+          <div class="section-intro"><div><p class="eyebrow">RECONCILIATION / COMPONENTS</p><h2>BOM Aggregator</h2><p class="subhead">Normalize design values and compare required quantities against available stock.</p></div></div>
+          <section class="panel bom-upload">
+            <div><p class="eyebrow">NEW BATCH</p><h3>Upload a bill of materials</h3><p class="subhead">CSV headers may include designator, part_name, value, footprint, and required_qty.</p></div>
+            <form id="bom-form"><label class="file-drop">Choose BOM CSV<input name="file" type="file" accept=".csv,text/csv" required><span id="bom-file-name">No file selected</span></label><button class="button button-dark" type="submit">Upload &amp; reconcile</button></form>
+            <div id="bom-message" class="form-message" role="status"></div>
+          </section>
+          <section class="panel bom-table-panel">
+            <div class="panel-heading"><div><p class="eyebrow">LATEST RECONCILIATION</p><h3>Part availability</h3></div><label class="select-label">BATCH <select id="bom-batch"><option value="">Latest batch</option></select></label></div>
+            <div class="table-wrap"><table><thead><tr><th>DESIGNATOR / PART</th><th>RAW → NORMALIZED VALUE</th><th>RAW → NORMALIZED FOOTPRINT</th><th>REQUIRED</th><th>AVAILABLE</th><th>SHORTAGE</th></tr></thead><tbody id="bom-rows"><tr><td colspan="6" class="empty-row">No BOM batch loaded.</td></tr></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-automation" data-view-panel="automation" hidden>
+          <div class="section-intro"><div><p class="eyebrow">POLICY / EXCEPTIONS</p><h2>Automation &amp; Alerts</h2><p class="subhead">Adjust rule thresholds and resolve reviewed exceptions.</p></div></div>
+          <section class="panel"><div class="panel-heading"><div><p class="eyebrow">LIVE POLICY</p><h3>Automation rules</h3></div><span class="hint">GET /rules · PATCH /rules/{code}</span></div><div class="rules-list" id="rules-list"><div class="empty-card">Loading rules…</div></div></section>
+          <section class="panel alerts-panel-full">
+            <div class="panel-heading"><div><p class="eyebrow">EXCEPTION QUEUE</p><h3>Alerts</h3></div><div class="filter-pair"><label class="select-label">STATUS <select id="alert-status"><option>OPEN</option><option>RESOLVED</option><option>ALL</option></select></label><label class="select-label">SEVERITY <select id="alert-severity"><option value="">All</option><option>CRITICAL</option><option>WARN</option></select></label></div></div>
+            <p class="compat-note">BOM shortage rules are identified from their backend message when legacy alert responses omit rule_code.</p>
+            <div class="alerts-table table-wrap"><table><thead><tr><th>RULE / TYPE</th><th>MESSAGE</th><th>SEVERITY</th><th>STATUS</th><th>CREATED</th><th></th></tr></thead><tbody id="alert-rows"><tr><td colspan="6" class="empty-row">Loading alerts…</td></tr></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="view" id="view-ledger" data-view-panel="ledger" hidden>
+          <div class="section-intro"><div><p class="eyebrow">TRACEABILITY / EVIDENCE</p><h2>Audit Ledger</h2><p class="subhead">Chronological stock movements, linked images, and quality metadata where available.</p></div><button class="button button-light" id="ledger-refresh" type="button">↻ Refresh ledger</button></div>
+          <section class="panel ledger-panel"><p class="compat-note">QC, SHA-256, and debounce details display when included by the scans endpoint; absent fields are marked NOT REPORTED.</p><div class="table-wrap"><table><thead><tr><th>SCAN</th><th>ITEM / TAG</th><th>MOVEMENT</th><th>DEVICE / TIME</th><th>IMAGE</th><th>QC</th><th>SHA-256</th><th>DEBOUNCED</th></tr></thead><tbody id="ledger-rows"><tr><td colspan="8" class="empty-row">Loading audit ledger…</td></tr></tbody></table></div></section>
+        </section>
+        <footer class="footer"><span>SNAPSTOCK · DESIGN LAB</span><span>Same-origin API · Local-first inventory</span></footer>
       </main>
     </div>
 
-    <dialog class="form-dialog" id="item-dialog">
+    <dialog class="modal" id="item-dialog">
       <form id="item-form">
-        <div class="dialog-heading"><div><p class="eyebrow">PRODUCT CATALOG</p><h2>Add inventory item</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></div>
-        <p class="dialog-copy">Register the product and the RFID tag that identifies it.</p>
-        <label class="field-label" for="item-name">Item name</label>
-        <input id="item-name" name="name" required maxlength="100" placeholder="e.g. Steel Bolt M8">
-        <label class="field-label" for="item-tag">RFID tag ID</label>
-        <input id="item-tag" name="tag_id" required maxlength="64" placeholder="e.g. A101">
-        <div class="field-row">
-          <div><label class="field-label" for="item-quantity">Starting quantity</label><input id="item-quantity" name="current_qty" type="number" min="0" step="1" value="0" required></div>
-          <div><label class="field-label" for="item-minimum">Low-stock minimum</label><input id="item-minimum" name="min_qty" type="number" min="0" step="1" value="5" required></div>
-        </div>
-        <div class="dialog-error" role="alert"></div>
-        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog>Cancel</button><button class="button button-dark" type="submit">Add item</button></div>
-      </form>
-    </dialog>
-
-    <dialog class="form-dialog" id="movement-dialog">
-      <form id="movement-form">
-        <div class="dialog-heading"><div><p class="eyebrow">STOCK ACTIVITY</p><h2>Record movement</h2></div><button class="dialog-close" type="button" data-close-dialog aria-label="Close">×</button></div>
-        <p class="dialog-copy">Record an item received into stock or dispatched from it. Add a photo as evidence if needed.</p>
-        <label class="field-label" for="movement-tag">RFID tag ID</label>
-        <input id="movement-tag" name="tag_id" list="tag-options" required maxlength="64" placeholder="Scan or enter a registered tag">
-        <datalist id="tag-options"></datalist>
-        <div class="field-row">
-          <div><label class="field-label" for="movement-action">Movement</label><select id="movement-action" name="action"><option value="in">Stock in</option><option value="out">Stock out</option></select></div>
-          <div><label class="field-label" for="movement-quantity">Quantity</label><input id="movement-quantity" name="qty" type="number" min="1" max="100000" step="1" value="1" required></div>
-        </div>
-        <label class="field-label" for="movement-device">Device / source</label>
-        <input id="movement-device" name="device_id" maxlength="64" value="dashboard">
-        <label class="field-label" for="movement-photo">Photo <span class="optional-label">OPTIONAL · MAX 8 MB</span></label>
-        <input id="movement-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
-        <div class="photo-hint">Use a connected camera or choose a JPEG, PNG, or WebP image.</div>
-        <div class="dialog-error" role="alert"></div>
-        <div class="dialog-actions"><button class="button button-quiet" type="button" data-close-dialog>Cancel</button><button class="button button-dark" type="submit">Save movement</button></div>
+        <div class="modal-head"><div><p class="eyebrow">PRODUCT CATALOG</p><h2>Add inventory item</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close dialog">×</button></div>
+        <p class="subhead">Register a tagged component and its starting stock level.</p>
+        <label>Item name<input name="name" required maxlength="100" placeholder="Steel Bolt M8"></label>
+        <label>RFID tag ID<input name="tag_id" required maxlength="64" placeholder="A101"></label>
+        <div class="form-row"><label>Starting quantity<input name="current_qty" type="number" min="0" value="0" required></label><label>Minimum quantity<input name="min_qty" type="number" min="0" value="5" required></label></div>
+        <div class="form-message error" id="item-message" role="alert"></div>
+        <div class="modal-actions"><button class="button button-light" type="button" data-close-dialog>Cancel</button><button class="button button-dark" type="submit">Add item</button></div>
       </form>
     </dialog>
     <div class="toast-region" id="toast-region" aria-live="polite"></div>
